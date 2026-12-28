@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Kiai</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="offline" role="alert" hidden></div>
+
+<header class="top">
+  <a class="logo" href="#/"><span class="logo-mark" aria-hidden="true"></span>Kiai</a>
+  <button id="open-settings" class="quiet" type="button">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5M4.6 4.6l2.4 2.4M17 17l2.4 2.4M19.4 4.6L17 7M7 17l-2.4 2.4" stroke-linecap="round"/></svg>
+    Settings
+  </button>
+</header>
+
+<main>
+  <form id="hint" class="hint" data-folder hidden>
+    <label for="hint-dir">Where is your osu! Songs folder?</label>
+    <span class="field-row">
+      <input id="hint-dir" name="dir" type="text" spellcheck="false" autocomplete="off" placeholder="C:\Users\you\AppData\Local\osu!\Songs">
+      <button class="primary" type="submit">Save</button>
+    </span>
+  </form>
+
+  <section id="home" hidden>
+    <form id="paste" class="paste">
+      <label for="paste-box">Paste a collection link or ID</label>
+      <span class="paste-row">
+        <input id="paste-box" type="text" spellcheck="false" autocomplete="off" placeholder="osucollector.com/collections/123">
+        <button class="primary" type="submit">Go</button>
+      </span>
+      <small>You can also type a name to search.</small>
+    </form>
+    <div class="tabs" id="tabs" role="group" aria-label="Collections">
+      <button type="button" data-kind="popular">Popular</button>
+      <button type="button" data-kind="recent">New</button>
+      <button type="button" data-kind="search">Search</button>
+    </div>
+    <p id="browse-note" class="note" role="status"></p>
+    <div id="cards" class="cards"></div>
+    <button id="more" class="quiet more" type="button" hidden>Load more</button>
+  </section>
+
+  <section id="collection" hidden>
+    <a class="back" href="#/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All collections</a>
+    <div id="coll-note" class="note" role="status"></div>
+    <button id="coll-retry" class="quiet" type="button" hidden>Try again</button>
+    <div id="coll-body" hidden>
+      <div class="head">
+      <img id="banner" class="banner" alt="" referrerpolicy="no-referrer" decoding="async">
+      <h1 id="coll-name"></h1>
+      <p id="coll-by" class="muted"></p>
+      <p id="coll-counts"></p>
+      <div class="actions">
+        <button id="download" class="primary big" type="button"></button>
+        <button id="colldb" class="quiet" type="button" hidden>Add to osu! collections</button>
+        <a id="coll-link" target="_blank" rel="noopener">Open on osucollector.com</a>
+      </div>
+      </div>
+      <div class="filter">
+        <input id="filter" type="search" aria-label="Filter maps" placeholder="Filter by title, artist or mapper" autocomplete="off">
+        <span id="filter-count" class="muted" role="status"></span>
+      </div>
+      <div id="list" class="list" role="list"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" popover="manual"></div>
+
+<aside id="job" aria-label="Download progress" hidden>
+  <div id="job-failed" class="failed" hidden></div>
+  <div class="job-row">
+    <span id="job-text"></span>
+    <span class="job-buttons">
+      <button id="job-show" class="quiet" type="button" aria-expanded="false" hidden>Show failed</button>
+      <button id="job-retry" class="quiet" type="button" hidden>Try failed again</button>
+      <button id="job-cancel" class="quiet" type="button">Cancel</button>
+      <button id="job-close" class="quiet" type="button">Close</button>
+    </span>
+  </div>
+  <div class="bar" id="job-bar" role="progressbar" aria-label="Downloads" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+</aside>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-head">
+    <h2 id="settings-title">Settings</h2>
+    <button id="close-settings" class="quiet" type="button">Close</button>
+  </div>
+  <form data-folder>
+    <label for="set-dir">Songs folder</label>
+    <span class="field-row">
+      <input id="set-dir" name="dir" type="text" spellcheck="false" autocomplete="off">
+      <button class="primary" type="submit">Save</button>
+    </span>
+    <small id="dir-status"></small>
+  </form>
+  <label class="line">Downloads at the same time, 1 to 16
+    <input id="set-parallel" type="number" min="1" max="16" step="1">
+  </label>
+  <label class="line">Skip videos for smaller downloads
+    <input id="set-novideo" type="checkbox">
+  </label>
+  <label class="line" id="protocol-line">Open links from osucollector.com with Kiai
+    <input id="set-protocol" type="checkbox" role="switch">
+  </label>
+  <p class="muted">Kiai never starts with your computer. After you close this tab, it finishes your downloads and closes about 45 seconds later.</p>
+  <button id="quit" class="quiet" type="button">Quit Kiai</button>
+</dialog>
+
+<template id="row">
+  <div class="row" role="listitem" tabindex="0">
+    <div class="cover">
+      <img alt="" referrerpolicy="no-referrer" decoding="async" draggable="false">
+      <button class="play" type="button" data-act="play"><span class="ring"></span><span class="icon"></span></button>
+    </div>
+    <div class="text"><b class="title"></b><span class="sub muted"></span></div>
+    <div class="side">
+      <span class="status"><span class="status-text"></span><span class="bar"><i></i></span></span>
+      <span class="stars"><i class="chip lo"></i><i class="chip hi"></i></span>
+    </div>
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.5 4.5 8.5-10"/></svg></span>
+    <button class="get" type="button" data-act="get"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button>
+    <i class="playline"></i>
+  </div>
+</template>
+</body>
+</html>
