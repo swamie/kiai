@@ -51,4 +51,8 @@ Needs Go 1.26.8 or newer.
 ./build.sh
 ```
 
+## Support osu!Collector
+
+Kiai was made for fun. osu!Collector is what hosts the collections and keeps the site running, so if you use it a lot, [support its developers](https://osucollector.com) and get the official desktop app.
+
 Kiai is unofficial and not affiliated with osu!Collector or osu!.
