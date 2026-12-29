@@ -148,7 +148,7 @@ async function loadBrowse(kind, query = "", cursor = "") {
   for (const tab of $("tabs").children) tab.setAttribute("aria-pressed", tab.dataset.kind === kind);
   $("more").hidden = true;
   if (kind === "search" && !query) {
-    $("browse-note").textContent = "Type a name in the box above, then press Go.";
+    $("browse-note").textContent = "Enter a name above to search.";
     $("paste-box").focus();
     return;
   }
@@ -224,7 +224,7 @@ async function loadCollection(id) {
     $("filter").value = "";
     scrollTo(0, 0);
     setTimeout(() => {
-      if (token === collToken && app.collId === id && !app.coll && $("coll-retry").hidden) $("coll-note").textContent = "Loading maps... Big collections can take half a minute.";
+      if (token === collToken && app.collId === id && !app.coll && $("coll-retry").hidden) $("coll-note").textContent = "Loading maps... Large collections take longer.";
     }, 3000);
   }
   try {
@@ -258,7 +258,7 @@ function showBanner(setId) {
 const have = (s) => s.have || app.done.has(s.id);
 
 // The job does not say which sets still wait, so the page writes down what it
-// asked for. A reload reads that back, and so does "Try failed again".
+// asked for. A reload reads that back, and so does "Retry failed".
 const ASKED = "kiai-asked";
 
 function saveAsked() {
@@ -288,13 +288,13 @@ function renderHeader() {
   const owned = c.sets.length - missing.length;
   $("coll-name").textContent = c.name || "Collection " + c.id;
   $("coll-by").textContent = c.uploader ? "by " + c.uploader : "";
-  $("coll-counts").textContent = `${maps(c.sets.length)}, ${num(owned)} downloaded already`;
+  $("coll-counts").textContent = `${maps(c.sets.length)}, ${num(owned)} owned`;
   $("coll-link").href = "https://osucollector.com/collections/" + c.id;
   $("colldb").hidden = !app.server?.collDbPath;
   const button = $("download");
   button.disabled = !free;
   if (!c.sets.length) button.textContent = "This collection is empty";
-  else if (!missing.length) button.textContent = "You have every map";
+  else if (!missing.length) button.textContent = "All maps downloaded";
   else if (!free) button.textContent = `Downloading ${maps(missing.length)}`;
   else button.textContent = `Download ${num(free)} missing ${free === 1 ? "map" : "maps"}`;
 }
@@ -425,7 +425,7 @@ function statusOf(set) {
     return { kind: "active", text: a.size > 0 ? `${Math.floor(part * 100)}%` : a.got > 0 ? `${(a.got / 1e6).toFixed(1)} MB` : "Starting", part };
   }
   if (app.done.has(set.id)) return { kind: "done", text: "Downloaded" };
-  if (set.have) return { kind: "have", text: "You have it" };
+  if (set.have) return { kind: "have", text: "Owned" };
   if (app.failed.has(set.id)) return { kind: "failed", text: "Failed", hint: app.failed.get(set.id) };
   if (app.queued.has(set.id)) return { kind: "queued", text: "Waiting" };
   return { kind: "missing", text: "" };
@@ -558,7 +558,7 @@ function jobText(j) {
   const speed = j.bytesPerSec >= 50000 ? `, ${(j.bytesPerSec / 1e6).toFixed(1)} MB/s` : "";
   if (j.running) return `${num(finished(j))} of ${maps(j.total)}${speed}${speed && timeLeft(j)}`;
   const word = finished(j) < j.total ? "Stopped." : "Done.";
-  return `${word} ${maps(j.done)} downloaded` + (j.skipped ? `, ${num(j.skipped)} you already had` : "") + (failed ? `, ${num(failed)} failed` : "");
+  return `${word} ${maps(j.done)} downloaded` + (j.skipped ? `, ${num(j.skipped)} owned` : "") + (failed ? `, ${num(failed)} failed` : "");
 }
 
 function renderJob() {
@@ -618,7 +618,7 @@ function setServer(state) {
   const { settings } = state;
   $("hint").hidden = state.songsDirOk;
   for (const id of ["hint-dir", "set-dir"]) if (document.activeElement !== $(id)) $(id).value = settings.songsDir;
-  dirStatus(state.songsDirOk, state.songsDirOk ? "Kiai can save maps in this folder." : "Kiai cannot save maps in this folder. Check the path or use another folder.");
+  dirStatus(state.songsDirOk, state.songsDirOk ? "Folder is writable." : "Folder is not writable. Check the path or use another folder.");
   $("set-parallel").value = settings.parallel;
   $("set-novideo").checked = settings.noVideo;
   $("protocol-line").hidden = !state.protocolCan;
@@ -654,8 +654,8 @@ async function saveFolder(form) {
     throw err;
   }
   $("hint-dir").value = $("set-dir").value = app.server.settings.songsDir;
-  if ($("settings").open) dirStatus(true, "Saved. Kiai can save maps in this folder.");
-  else toast("Songs folder saved.");
+  if ($("settings").open) dirStatus(true, "Saved.");
+  else toast("Download location saved.");
   if (app.server.songsDirOk && app.collId) loadCollection(app.collId);
 }
 

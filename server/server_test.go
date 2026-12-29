@@ -219,7 +219,7 @@ func TestDownload(t *testing.T) {
 	}
 	want(t, w.do("POST", "/api/download", `{"id":5,"setIds":[99]}`), 400, "error")
 	w.settings.SongsDir = ""
-	want(t, w.do("POST", "/api/download", `{"id":5}`), 400, "Set your Songs folder in Settings first.")
+	want(t, w.do("POST", "/api/download", `{"id":5}`), 400, "Set a download location in Settings first.")
 }
 
 func TestCollDB(t *testing.T) {

@@ -96,7 +96,7 @@ func (s *Server) postSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if settings.Parallel < 1 || settings.Parallel > 16 {
-		fail(w, http.StatusBadRequest, "Downloads at the same time must be a number from 1 to 16.")
+		fail(w, http.StatusBadRequest, "Parallel downloads must be a number from 1 to 16.")
 		return
 	}
 	if !s.d.Usable(settings.SongsDir) {
@@ -169,7 +169,7 @@ func (s *Server) postDownload(w http.ResponseWriter, r *http.Request) {
 	}
 	settings := s.d.Load()
 	if !s.d.Usable(settings.SongsDir) {
-		fail(w, http.StatusBadRequest, "Set your Songs folder in Settings first.")
+		fail(w, http.StatusBadRequest, "Set a download location in Settings first.")
 		return
 	}
 	col, err := s.collection(r.Context(), req.ID)
@@ -220,7 +220,7 @@ func (s *Server) postCollDB(w http.ResponseWriter, r *http.Request) {
 	}
 	path := s.d.CollDBPath(s.d.Load().SongsDir)
 	if path == "" {
-		fail(w, http.StatusBadRequest, "Kiai could not find osu! stable. Check the Songs folder in Settings.")
+		fail(w, http.StatusBadRequest, "Kiai could not find osu! stable. Check the download location in Settings.")
 		return
 	}
 	col, err := s.collection(r.Context(), req.ID)
